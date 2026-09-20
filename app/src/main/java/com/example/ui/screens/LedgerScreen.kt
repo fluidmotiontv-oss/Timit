@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.LedgerEntity
+import com.example.ui.components.InstallToPCButton
 import com.example.ui.theme.AmberGold
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.CrimsonAlert
@@ -88,6 +89,10 @@ fun LedgerScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item {
+            InstallToPCButton()
+        }
+
         // Treasury Card: Native Electronic Currency (NEC)
         item {
             Card(

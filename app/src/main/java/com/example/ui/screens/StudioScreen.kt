@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.ManifestEntity
+import com.example.ui.components.InstallToPCButton
 import com.example.ui.theme.AmberGold
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.CyberCyan
@@ -82,6 +83,10 @@ fun StudioScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item {
+            InstallToPCButton()
+        }
+
         // Studio Engine Banner
         item {
             Card(

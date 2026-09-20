@@ -37,6 +37,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -70,6 +72,7 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.MemoryEntity
 import com.example.data.SecurityLogs
+import com.example.ui.components.InstallToPCButton
 import com.example.ui.theme.AmberGold
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.CyberCyan
@@ -109,6 +112,8 @@ fun GuardianScreen(
             .fillMaxSize()
             .background(DarkVoid)
     ) {
+        InstallToPCButton(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+
         // Hero Header: Super Puff Character Persona & Live Security Telemetry
         Card(
             modifier = Modifier
@@ -288,21 +293,110 @@ fun GuardianScreen(
                 border = BorderStroke(1.dp, EmeraldSafe.copy(alpha = 0.5f)),
                 modifier = Modifier.testTag("chip_security_logs")
             )
+        }
 
-            AssistChip(
-                onClick = { viewModel.sendBodyguardMessage("Draft an e-book chapter outline for the Dragon 9 54-minute hour with Gumroad/Payhip storefront copy.") },
-                label = { Text("E-Book Pitch", fontSize = 12.sp, color = TextPrimary) },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                        contentDescription = "Ebook",
-                        tint = TextPrimary,
-                        modifier = Modifier.size(14.dp)
-                    )
+        // Mobile Deployment & Installation Guide Card
+        var showInstallGuide by remember { mutableStateOf(false) }
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .testTag("mobile_install_card"),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = SurfaceCard),
+            border = BorderStroke(1.dp, AmberGold.copy(alpha = 0.4f))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Surface(
+                        modifier = Modifier.size(40.dp),
+                        shape = CircleShape,
+                        color = AmberGold.copy(alpha = 0.15f),
+                        border = BorderStroke(1.dp, AmberGold)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                tint = AmberGold,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = "Mobile Installation Guide",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = TextPrimary
+                        )
+                        Text(
+                            text = "Get Super Puff on your real phone",
+                            fontSize = 11.sp,
+                            color = TextSecondary
+                        )
+                    }
+                }
+
+                Button(
+                    onClick = { showInstallGuide = true },
+                    colors = ButtonDefaults.buttonColors(containerColor = AmberGold, contentColor = DarkVoid),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.height(32.dp).testTag("install_on_phone_button")
+                ) {
+                    Text("INSTALL", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        if (showInstallGuide) {
+            AlertDialog(
+                onDismissRequest = { showInstallGuide = false },
+                confirmButton = {
+                    TextButton(onClick = { showInstallGuide = false }) {
+                        Text("GOT IT", color = AmberGold)
+                    }
                 },
-                colors = AssistChipDefaults.assistChipColors(containerColor = SurfaceCard),
-                border = BorderStroke(1.dp, BorderSubtle),
-                modifier = Modifier.testTag("chip_ebook_pitch")
+                title = {
+                    Text("Install on Physical Android", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = "To install this app on your phone, follow these steps in the AI Studio interface:",
+                            fontSize = 13.sp,
+                            color = TextSecondary
+                        )
+                        
+                        val steps = listOf(
+                            "1. Click the **Settings** (gear icon) in the top-right or sidebar.",
+                            "2. Select **Export** from the menu.",
+                            "3. Click **Generate APK** to build the installable file.",
+                            "4. Once built, scan the **QR Code** or use the **Download Link** on your phone.",
+                            "5. Open the APK on your device and follow the prompts to install."
+                        )
+                        
+                        steps.forEach { step ->
+                            Text(text = step, fontSize = 12.sp, color = TextPrimary, lineHeight = 18.sp)
+                        }
+
+                        Text(
+                            text = "Note: You may need to enable 'Install from unknown sources' in your phone's security settings for the first install.",
+                            fontSize = 11.sp,
+                            color = AmberGold,
+                            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+                        )
+                    }
+                },
+                containerColor = SurfaceCard,
+                shape = RoundedCornerShape(16.dp)
             )
         }
 

@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.temporal.CountryClockNode
 import com.example.temporal.IntermissionType
+import com.example.ui.components.Dragon9ClockDashboard
+import com.example.ui.components.InstallToPCButton
 import com.example.ui.theme.AmberGold
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.CyberCyan
@@ -104,157 +106,16 @@ fun Dragon9ClockScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Master Clock Header: 54-Minute Dial Visualizer
+        // Master Clock Dashboard: 54-Minute Dial & 26.66-Hour Horizon Visualizer
         item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("dragon9_dial_card"),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-                border = BorderStroke(1.dp, Brush.linearGradient(listOf(CyberCyan, AmberGold)))
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "DRAGON 9 TEMPORAL STANDARD",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.5.sp,
-                        color = CyberCyan
-                    )
+            InstallToPCButton(modifier = Modifier.padding(bottom = 8.dp))
+        }
 
-                    Text(
-                        text = "Anchored: Port Waikato / 'pee dub', NZ",
-                        fontSize = 11.sp,
-                        color = AmberGold
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Circular 54-Minute Hour Canvas Clock
-                    Box(
-                        modifier = Modifier.size(200.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val strokeWidth = 8.dp.toPx()
-                            val radius = (size.minDimension - strokeWidth) / 2
-                            val centerOffset = Offset(size.width / 2, size.height / 2)
-
-                            // Outer 54-unit graduation ring
-                            drawCircle(
-                                color = BorderSubtle,
-                                radius = radius,
-                                center = centerOffset,
-                                style = Stroke(width = strokeWidth)
-                            )
-
-                            // 54 tick marks around circle
-                            for (i in 0 until 54) {
-                                val angleDeg = (i * 360f / 54f) - 90f
-                                val angleRad = Math.toRadians(angleDeg.toDouble())
-                                val isMajorTick = i % 9 == 0
-                                val tickLength = if (isMajorTick) 10.dp.toPx() else 5.dp.toPx()
-                                val startR = radius - (strokeWidth / 2)
-                                val endR = startR - tickLength
-
-                                val startX = centerOffset.x + (startR * cos(angleRad)).toFloat()
-                                val startY = centerOffset.y + (startR * sin(angleRad)).toFloat()
-                                val endX = centerOffset.x + (endR * cos(angleRad)).toFloat()
-                                val endY = centerOffset.y + (endR * sin(angleRad)).toFloat()
-
-                                drawLine(
-                                    color = if (isMajorTick) AmberGold else TextTertiary,
-                                    start = Offset(startX, startY),
-                                    end = Offset(endX, endY),
-                                    strokeWidth = if (isMajorTick) 2.5f else 1.2f,
-                                    cap = StrokeCap.Round
-                                )
-                            }
-
-                            // Active progress arc for current 54m pulse
-                            val sweepAngle = d9Time.hourProgressPercent * 360f
-                            drawArc(
-                                brush = Brush.sweepGradient(listOf(CyberCyan, ElectricViolet, AmberGold)),
-                                startAngle = -90f,
-                                sweepAngle = sweepAngle,
-                                useCenter = false,
-                                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-                            )
-                        }
-
-                        // Digital Readout in Dial Center
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = String.format(Locale.US, "H%02d", d9Time.dragonHour),
-                                fontSize = 34.sp,
-                                fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.Monospace,
-                                color = TextPrimary
-                            )
-                            Text(
-                                text = String.format(Locale.US, "%02d:%02d D9", d9Time.dragonMinute, d9Time.dragonSecond),
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Monospace,
-                                color = CyberCyan
-                            )
-                            Text(
-                                text = "54m Hour Cycle",
-                                fontSize = 10.sp,
-                                color = TextTertiary
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Intermission Status Pill
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = when (d9Time.intermission) {
-                            IntermissionType.NONE -> CyberCyanDark.copy(alpha = 0.3f)
-                            else -> AmberGold.copy(alpha = 0.2f)
-                        },
-                        border = BorderStroke(
-                            1.dp,
-                            if (d9Time.intermission == IntermissionType.NONE) CyberCyan.copy(alpha = 0.5f) else AmberGold
-                        )
-                    ) {
-                        Text(
-                            text = d9Time.statusSummary,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = if (d9Time.intermission == IntermissionType.NONE) CyberCyan else AmberGold,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Earth Gregorian Anchor Info
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "Earth Gregorian: ${d9Time.gregorianFormatted}",
-                            fontSize = 11.sp,
-                            color = TextSecondary
-                        )
-                        Text(
-                            text = d9Time.gregorianDate,
-                            fontSize = 11.sp,
-                            color = TextSecondary
-                        )
-                    }
-                }
-            }
+        item {
+            Dragon9ClockDashboard(
+                d9Time = d9Time,
+                showControls = true
+            )
         }
 
         // 1,440-Minute Daily Harmonic Reallocation Breakdown

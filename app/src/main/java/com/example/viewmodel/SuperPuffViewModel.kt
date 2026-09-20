@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
 import java.time.Instant
 
 class SuperPuffViewModel(application: Application) : AndroidViewModel(application) {
@@ -90,12 +91,12 @@ class SuperPuffViewModel(application: Application) : AndroidViewModel(applicatio
             0.0
         )
 
-        netBalance = repository.totalCredits.map { creds ->
-            (creds ?: 0.0)
+        netBalance = kotlinx.coroutines.flow.combine(repository.totalCredits, repository.totalDebits) { credits, debits ->
+            (credits ?: 0.0) - (debits ?: 0.0)
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
-            144000.0
+            0.0
         )
 
         // Seed initial data
